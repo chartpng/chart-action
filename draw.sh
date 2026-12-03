@@ -47,8 +47,13 @@ while IFS= read -r line; do
   if [ -n "$line" ]; then paths+=("$line"); fi
 done <<< "${INPUT_ADD_PATHS:-}"
 
+# git status does not list an ignored file, so an ignored output cannot be compared: it counts as
+# changed, and it cannot be committed.
 changed=false
-if [ -n "$(git status --porcelain -- "${paths[@]}")" ]; then changed=true; fi
+if git check-ignore -q -- "$INPUT_OUTPUT"; then
+  [ "${INPUT_COMMIT:-true}" = 'true' ] && fail "output $INPUT_OUTPUT is ignored by .gitignore, so it cannot be committed. Set commit: 'false' or write it elsewhere."
+  changed=true
+elif [ -n "$(git status --porcelain -- "${paths[@]}")" ]; then changed=true; fi
 echo "changed=$changed" >> "$out"
 echo "Drew $INPUT_OUTPUT (changed: $changed)"
 
