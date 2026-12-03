@@ -30,7 +30,7 @@ fi
 
 draw() {
   if [ -n "${CHARTPNG_RENDER_BIN:-}" ]; then node "$CHARTPNG_RENDER_BIN" "$@"
-  else npx --yes --package="@chartpng/render@${INPUT_VERSION:-0.1.1}" -- chartpng-render "$@"; fi
+  else npx --yes --package="@chartpng/render@${INPUT_VERSION:-0.1.2}" -- chartpng-render "$@"; fi
 }
 mkdir -p "$(dirname "$INPUT_OUTPUT")"
 alt="$(draw "${args[@]}" -o "$INPUT_OUTPUT")" || fail 'The chart could not be drawn; the reason is above.'

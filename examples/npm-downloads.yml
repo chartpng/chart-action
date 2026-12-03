@@ -1,0 +1,36 @@
+# Daily npm downloads of a package over the last 30 days, redrawn every Monday.
+# Copy to .github/workflows/npm-downloads.yml, set PACKAGE, then add to your README:
+#   ![npm downloads](.github/charts/downloads.png)
+name: npm downloads
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Write the last 30 days of downloads as a CSV
+        env:
+          PACKAGE: your-package   # a scoped name works too: @scope/name
+        run: |
+          file=.github/charts/downloads.csv
+          mkdir -p "$(dirname "$file")"
+          # The npm registry's public download counts; no token. A day is counted once it is over.
+          body=$(curl -sS "https://api.npmjs.org/downloads/range/last-month/$PACKAGE")
+          if ! echo "$body" | jq -e '.downloads | length > 0' > /dev/null; then
+            echo "No download counts for $PACKAGE: $body" >&2
+            exit 1
+          fi
+          { echo 'day,downloads'; echo "$body" | jq -r '.downloads[] | "\(.day),\(.downloads)"'; } > "$file"
+      - uses: chartpng/chart-action@v1
+        with:
+          table: .github/charts/downloads.csv
+          type: line
+          title: npm downloads per day
+          output: .github/charts/downloads.png
+          add-paths: .github/charts/downloads.csv
+          commit-message: Update npm downloads chart

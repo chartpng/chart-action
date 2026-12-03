@@ -25,6 +25,26 @@ Every day it reads the star count. When the count changed since the last row, it
 `.github/charts/stars.csv`, draws the last 30 rows and commits both files. On a day with the same
 count nothing changes and nothing is committed, so the workflow does not wake your CI or deploys.
 
+## npm downloads
+
+[`examples/npm-downloads.yml`](examples/npm-downloads.yml) reads the npm registry's public download
+counts for a package (no token) every Monday, writes the last 30 days to
+`.github/charts/downloads.csv` and draws them. Set `PACKAGE` to your package's name.
+
+![npm downloads per day of chart.js, 3 Nov to 2 Dec 2026, drawn by this action from the registry's counts](examples/downloads.png)
+
+*Real counts for chart.js from api.npmjs.org, read on 3 Dec 2026 ([the CSV](examples/chartjs-downloads.csv)).*
+
+## Benchmark results
+
+[`examples/benchmark.yml`](examples/benchmark.yml) runs a command after every push to `main`, appends
+the number it prints to `.github/charts/bench.csv` with the short commit id, and draws the last 20.
+A step that prints anything but a number fails, so a broken benchmark does not draw a wrong chart.
+
+![A benchmark line chart drawn by this action from sample numbers](examples/bench.png)
+
+*The chart above is drawn from sample numbers ([the CSV](examples/bench-sample.csv)).*
+
 ## From a CSV
 
 ```yaml

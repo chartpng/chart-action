@@ -1,0 +1,38 @@
+# A benchmark's result after every push to main, one row per commit, the last 20 drawn.
+# Copy to .github/workflows/benchmark.yml and make BENCH print one number (milliseconds, say).
+# Then add to your README:
+#   ![Benchmark](.github/charts/bench.png)
+# The commit this workflow makes uses the workflow's token, so it does not start the workflow again.
+name: Benchmark
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the benchmark and append its result
+        env:
+          BENCH: node bench.js   # prints one number
+        run: |
+          file=.github/charts/bench.csv
+          mkdir -p "$(dirname "$file")"
+          [ -f "$file" ] || echo 'commit,ms' > "$file"
+          result=$($BENCH | tail -n 1)
+          case "$result" in
+            ''|*[!0-9.]*) echo "The benchmark printed \"$result\", not a number" >&2; exit 1 ;;
+          esac
+          echo "$(git rev-parse --short HEAD),$result" >> "$file"
+      - uses: chartpng/chart-action@v1
+        with:
+          table: .github/charts/bench.csv
+          type: line
+          title: Benchmark (ms, lower is better)
+          last: 20
+          output: .github/charts/bench.png
+          add-paths: .github/charts/bench.csv
+          commit-message: Update benchmark chart
