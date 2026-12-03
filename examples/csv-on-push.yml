@@ -1,0 +1,18 @@
+# Redraw a chart whenever a CSV in the repository changes: benchmarks, release sizes, survey results.
+name: Benchmark chart
+on:
+  push:
+    paths: ['bench/results.csv']
+permissions:
+  contents: write
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: chartpng/chart-action@v1
+        with:
+          table: bench/results.csv
+          type: horizontal
+          title: Requests per second
+          output: docs/bench.png

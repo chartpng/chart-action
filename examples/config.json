@@ -1,0 +1,1 @@
+{ type: 'line', data: { labels: ['Jan', 'Feb', 'Mar', 'Apr'], datasets: [{ label: 'MRR', data: [8200, 9600, 10100, 12480], },], }, options: { plugins: { chartpng: { prefix: '$', previous: 9400 } } }, }

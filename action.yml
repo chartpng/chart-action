@@ -1,0 +1,115 @@
+name: 'ChartPNG: chart image from a CSV or a Chart.js config'
+description: 'Draws a PNG chart from a CSV in your repo (or a Chart.js config) and commits it, so a README chart stays up to date.'
+author: 'ChartPNG'
+branding:
+  icon: 'bar-chart-2'
+  color: 'blue'
+
+inputs:
+  table:
+    description: 'Path to a table: CSV, TSV or semicolons. The first column holds the labels, every numeric column becomes a series. Use this or config.'
+    required: false
+    default: ''
+  type:
+    description: 'With table: bar, horizontal, line, pie, doughnut or ranking.'
+    required: false
+    default: 'bar'
+  title:
+    description: 'With table: the title above the chart, up to 60 characters.'
+    required: false
+    default: ''
+  last:
+    description: 'With table: keep only the last n rows (1 to 50), for a file that grows a row at a time.'
+    required: false
+    default: ''
+  config:
+    description: 'Path to a Chart.js v4 config (JSON, or the almost-JSON a language model writes). Use this or table.'
+    required: false
+    default: ''
+  output:
+    description: 'Where to write the PNG, relative to the repository root.'
+    required: true
+  width:
+    description: 'Width in pixels, 50 to 2000.'
+    required: false
+    default: '800'
+  height:
+    description: 'Height in pixels, 50 to 2000.'
+    required: false
+    default: '400'
+  dpr:
+    description: 'Device pixel ratio, 1 or 2. 2 is sharp on retina screens.'
+    required: false
+    default: '2'
+  theme:
+    description: 'default, editorial, mono, colorblind, vivid, ocean, or false for plain Chart.js colours.'
+    required: false
+    default: ''
+  palette:
+    description: 'Brand colours as comma-separated hex values.'
+    required: false
+    default: ''
+  preset:
+    description: 'A report template (kpi, ranking, comparison, funnel, gauge), an output preset (email, slack), or both, comma-separated.'
+    required: false
+    default: ''
+  background:
+    description: 'Any CSS colour, or transparent.'
+    required: false
+    default: ''
+  commit:
+    description: 'Commit and push the PNG when it changed. Needs `permissions: contents: write`.'
+    required: false
+    default: 'true'
+  add-paths:
+    description: 'Other files to commit with the PNG, one per line: for example the CSV a step before appended a row to.'
+    required: false
+    default: ''
+  commit-message:
+    description: 'Message of that commit.'
+    required: false
+    default: 'Update chart'
+  version:
+    description: 'Version of @chartpng/render to draw with.'
+    required: false
+    default: '0.1.0'
+
+outputs:
+  path:
+    description: 'The path of the PNG.'
+    value: ${{ steps.draw.outputs.path }}
+  alt:
+    description: 'A description of the chart for alt text (table input only).'
+    value: ${{ steps.draw.outputs.alt }}
+  changed:
+    description: 'true when the PNG or a file in add-paths differs from the committed one.'
+    value: ${{ steps.draw.outputs.changed }}
+
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: '22'
+    - id: draw
+      shell: bash
+      # Inputs reach the script as environment variables, never pasted into the script text.
+      env:
+        INPUT_TABLE: ${{ inputs.table }}
+        INPUT_TYPE: ${{ inputs.type }}
+        INPUT_TITLE: ${{ inputs.title }}
+        INPUT_LAST: ${{ inputs.last }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_WIDTH: ${{ inputs.width }}
+        INPUT_HEIGHT: ${{ inputs.height }}
+        INPUT_DPR: ${{ inputs.dpr }}
+        INPUT_THEME: ${{ inputs.theme }}
+        INPUT_PALETTE: ${{ inputs.palette }}
+        INPUT_PRESET: ${{ inputs.preset }}
+        INPUT_BACKGROUND: ${{ inputs.background }}
+        INPUT_COMMIT: ${{ inputs.commit }}
+        INPUT_ADD_PATHS: ${{ inputs.add-paths }}
+        INPUT_COMMIT_MESSAGE: ${{ inputs.commit-message }}
+        INPUT_VERSION: ${{ inputs.version }}
+      run: '"$GITHUB_ACTION_PATH/draw.sh"'

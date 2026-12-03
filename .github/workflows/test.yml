@@ -1,0 +1,37 @@
+# Runs the action from this commit on the sample table and on a config, without committing.
+name: Test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: table
+        uses: ./
+        with:
+          table: examples/sample.csv
+          type: line
+          title: Sample numbers
+          last: 5
+          output: out/table.png
+          commit: 'false'
+      - id: config
+        uses: ./
+        with:
+          config: examples/config.json
+          preset: kpi
+          output: out/config.png
+          commit: 'false'
+      - name: Check the outputs
+        env:
+          ALT: ${{ steps.table.outputs.alt }}
+          CHANGED: ${{ steps.table.outputs.changed }}
+        run: |
+          test "$(head -c 8 out/table.png | od -An -tx1 | tr -d ' \n')" = 89504e470d0a1a0a
+          test "$(head -c 8 out/config.png | od -An -tx1 | tr -d ' \n')" = 89504e470d0a1a0a
+          test "$CHANGED" = true
+          case "$ALT" in "Line chart: Sample numbers. 5 rows from 2026-11-30 to 2026-12-04."*) ;; *) echo "alt: $ALT"; exit 1;; esac
