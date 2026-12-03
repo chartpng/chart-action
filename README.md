@@ -18,11 +18,12 @@ Copy [`examples/star-history.yml`](examples/star-history.yml) to `.github/workfl
 the Actions tab, and add this line to your README:
 
 ```markdown
-![Stars over the last 30 days](.github/charts/stars.png)
+![Star history](.github/charts/stars.png)
 ```
 
-Every day it appends a row to `.github/charts/stars.csv`, draws the last 30 rows and commits both
-files when the chart changed.
+Every day it reads the star count. When the count changed since the last row, it appends a row to
+`.github/charts/stars.csv`, draws the last 30 rows and commits both files. On a day with the same
+count nothing changes and nothing is committed, so the workflow does not wake your CI or deploys.
 
 ## From a CSV
 
@@ -82,8 +83,9 @@ always read as data, and no function in it runs.
 Outputs: `path`, `alt` (a description of a table chart for alt text) and `changed`.
 
 With `commit: true` the job needs `permissions: contents: write`. The commit is made as
-`github-actions[bot]` and only when the image or a file in `add-paths` changed, so a schedule that
-finds the same numbers makes no commit.
+`github-actions[bot]` and only when the image or a file in `add-paths` changed. A step that writes
+a new row every run (a date, say) always changes the file and so always commits: write a row only
+when the value changed, as the star-history example does.
 
 ## Licence
 
