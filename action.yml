@@ -72,7 +72,7 @@ inputs:
   version:
     description: 'Version of @chartpng/render to draw with.'
     required: false
-    default: '0.1.4'
+    default: '0.1.5'
 
 outputs:
   path:
